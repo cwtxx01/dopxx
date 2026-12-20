@@ -1,0 +1,10 @@
+/*
+
+!.gitignore
+!README.md
+
+!/tests
+!/cmake
+
+!CMakeLists.txt
+!dopxx.hpp
