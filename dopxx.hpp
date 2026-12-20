@@ -72,7 +72,7 @@ protected:
     }
 
     template <detail::DataLike...>
-    friend class Snapshot;
+    friend class ReadView;
 
     template <detail::DataLike...>
     friend class Draft;
@@ -80,11 +80,11 @@ protected:
 
 // 只读视图
 template <detail::DataLike... Mixins>
-class Snapshot {
+class ReadView {
     const DataBlock<Mixins...>& data_;
 
 public:
-    explicit Snapshot(const DataBlock<Mixins...>& data) : data_(data) {}
+    explicit ReadView(const DataBlock<Mixins...>& data) : data_(data) {}
 
     template <typename T, typename Callable>
         requires(std::same_as<T, Mixins> || ...) &&

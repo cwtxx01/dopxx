@@ -48,7 +48,7 @@ struct Config {
 
 TEST(DataBlockTest, constructs_components) {
     dop::DataBlock<Position, Velocity> block(Position{1, 2}, Velocity{3, 4});
-    dop::Snapshot<Position, Velocity> view(block);
+    dop::ReadView<Position, Velocity> view(block);
 
     EXPECT_EQ(view.read_with<Position>(
                   [](const Position& position) { return position.x; }),
@@ -58,9 +58,9 @@ TEST(DataBlockTest, constructs_components) {
               4);
 }
 
-TEST(SnapshotTest, reads_each_component) {
+TEST(ReadViewTest, reads_each_component) {
     dop::DataBlock<Position, Velocity> block(Position{1, 2}, Velocity{3, 4});
-    dop::Snapshot<Position, Velocity> view(block);
+    dop::ReadView<Position, Velocity> view(block);
 
     EXPECT_EQ(view.read_with<Position>(
                   [](const Position& position) { return position.y; }),
@@ -70,9 +70,9 @@ TEST(SnapshotTest, reads_each_component) {
               3);
 }
 
-TEST(SnapshotTest, supports_void_result) {
+TEST(ReadViewTest, supports_void_result) {
     dop::DataBlock<Position, Velocity> block(Position{1, 2}, Velocity{3, 4});
-    dop::Snapshot<Position, Velocity> view(block);
+    dop::ReadView<Position, Velocity> view(block);
 
     bool called = false;
     view.read_with<Position>([&called](const Position& position) {
@@ -84,7 +84,7 @@ TEST(SnapshotTest, supports_void_result) {
 
 TEST(DraftTest, keeps_changes_in_buffer_until_sync_all) {
     dop::DataBlock<Position, Velocity> block(Position{1, 2}, Velocity{3, 4});
-    dop::Snapshot<Position, Velocity> view(block);
+    dop::ReadView<Position, Velocity> view(block);
     dop::Draft<Position, Velocity> writer(block);
 
     EXPECT_FALSE(writer.sync_all());
@@ -109,7 +109,7 @@ TEST(DraftTest, keeps_changes_in_buffer_until_sync_all) {
 
 TEST(DraftTest, sync_all_commits_every_component) {
     dop::DataBlock<Position, Velocity> block(Position{1, 2}, Velocity{3, 4});
-    dop::Snapshot<Position, Velocity> view(block);
+    dop::ReadView<Position, Velocity> view(block);
     dop::Draft<Position, Velocity> writer(block);
 
     writer.write_with<Position>([](Position& position) {
@@ -135,7 +135,7 @@ TEST(DraftTest, sync_all_commits_every_component) {
 
 TEST(DraftTest, supports_void_write_result) {
     dop::DataBlock<Position, Velocity> block(Position{1, 2}, Velocity{3, 4});
-    dop::Snapshot<Position, Velocity> view(block);
+    dop::ReadView<Position, Velocity> view(block);
     dop::Draft<Position, Velocity> writer(block);
 
     writer.write_with<Velocity>([](Velocity& velocity) { velocity.dx = 7; });
@@ -148,7 +148,7 @@ TEST(DraftTest, supports_void_write_result) {
 
 TEST(DraftTest, reuses_buffer_after_sync_all) {
     dop::DataBlock<Position> block(Position{1, 2});
-    dop::Snapshot<Position> view(block);
+    dop::ReadView<Position> view(block);
     dop::Draft<Position> writer(block);
 
     writer.write_with<Position>([](Position& position) { position.x = 10; });
@@ -167,7 +167,7 @@ TEST(DraftTest, reuses_buffer_after_sync_all) {
 
 TEST(DraftTest, sync_single_component) {
     dop::DataBlock<Position> block(Position{1, 2});
-    dop::Snapshot<Position> view(block);
+    dop::ReadView<Position> view(block);
     dop::Draft<Position> writer(block);
 
     EXPECT_FALSE(writer.sync<Position>());
@@ -183,7 +183,7 @@ TEST(DraftTest, sync_single_component) {
 
 TEST(DraftTest, tracks_dirty_components_independently) {
     dop::DataBlock<Position, Velocity> block(Position{1, 2}, Velocity{3, 4});
-    dop::Snapshot<Position, Velocity> view(block);
+    dop::ReadView<Position, Velocity> view(block);
     dop::Draft<Position, Velocity> writer(block);
 
     writer.write_with<Position>([](Position& position) { position.x = 10; });
@@ -205,7 +205,7 @@ TEST(DraftTest, tracks_dirty_components_independently) {
 
 TEST(DraftTest, refreshes_component_after_partial_sync) {
     dop::DataBlock<Position, Velocity> block(Position{1, 2}, Velocity{3, 4});
-    dop::Snapshot<Position, Velocity> view(block);
+    dop::ReadView<Position, Velocity> view(block);
     dop::Draft<Position, Velocity> writer(block);
 
     writer.write_with<Position>([](Position& position) { position.x = 10; });
@@ -232,7 +232,7 @@ TEST(StandardContainerTest, vector_and_string) {
     using Text = std::string;
 
     dop::DataBlock<Values, Text> block(Values{1, 2, 3}, Text{"initial"});
-    dop::Snapshot<Values, Text> view(block);
+    dop::ReadView<Values, Text> view(block);
     dop::Draft<Values, Text> writer(block);
 
     EXPECT_EQ(view.read_with<Values>(
@@ -259,7 +259,7 @@ TEST(StandardContainerTest, associative_containers) {
 
     dop::DataBlock<Map, UnorderedMap, Set> block(
         Map{{"a", 1}}, UnorderedMap{{1, "one"}}, Set{1, 2});
-    dop::Snapshot<Map, UnorderedMap, Set> view(block);
+    dop::ReadView<Map, UnorderedMap, Set> view(block);
     dop::Draft<Map, UnorderedMap, Set> writer(block);
 
     writer.write_with<Map>([](Map& map) { map["b"] = 2; });
@@ -283,7 +283,7 @@ TEST(StandardContainerTest, sequence_and_array_containers) {
 
     dop::DataBlock<Deque, List, Array> block(Deque{1, 2}, List{"a", "b"},
                                              Array{1, 2, 3});
-    dop::Snapshot<Deque, List, Array> view(block);
+    dop::ReadView<Deque, List, Array> view(block);
     dop::Draft<Deque, List, Array> writer(block);
 
     writer.write_with<Deque>([](Deque& deque) { deque.push_front(0); });
@@ -304,7 +304,7 @@ TEST(CustomDataTest, custom_classes) {
     dop::DataBlock<Position, Player, Config> block(
         Position{1, 2}, Player{"hero", 100},
         Config{std::vector<int>{1, 2, 3}, true});
-    dop::Snapshot<Position, Player, Config> view(block);
+    dop::ReadView<Position, Player, Config> view(block);
     dop::Draft<Position, Player, Config> writer(block);
 
     writer.write_with<Position>([](Position& position) { position.x += 10; });
