@@ -72,19 +72,19 @@ protected:
     }
 
     template <detail::DataLike...>
-    friend class ReadView;
+    friend class Snapshot;
 
     template <detail::DataLike...>
-    friend class WriteBuff;
+    friend class Draft;
 };
 
 // 只读视图
 template <detail::DataLike... Mixins>
-class ReadView {
+class Snapshot {
     const DataBlock<Mixins...>& data_;
 
 public:
-    explicit ReadView(const DataBlock<Mixins...>& data) : data_(data) {}
+    explicit Snapshot(const DataBlock<Mixins...>& data) : data_(data) {}
 
     template <typename T, typename Callable>
         requires(std::same_as<T, Mixins> || ...) &&
@@ -98,7 +98,7 @@ public:
 
 // 可写视图或缓冲区
 template <detail::DataLike... Mixins>
-class WriteBuff {
+class Draft {
     DataBlock<Mixins...>& data_;
     std::tuple<std::unique_ptr<Mixins>...> buffs_{};
 
@@ -129,7 +129,7 @@ class WriteBuff {
     }
 
 public:
-    explicit WriteBuff(DataBlock<Mixins...>& data) : data_(data) {}
+    explicit Draft(DataBlock<Mixins...>& data) : data_(data) {}
 
     template <typename T, typename Callable>
         requires(std::same_as<T, Mixins> || ...) &&
